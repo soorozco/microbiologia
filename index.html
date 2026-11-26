@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microbiología UCIN · Notificación de cultivos</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%230f6f74'/><circle cx='36' cy='42' r='9' fill='white'/><circle cx='62' cy='38' r='6' fill='white'/><circle cx='56' cy='64' r='11' fill='white'/></svg>">
+<style>
+:root{
+  --bg:#f3f5f6; --card:#fff; --ink:#1d2427; --muted:#66737a; --line:#dde3e6; --soft:#eef3f4;
+  --pri:#0f6f74; --pri-2:#0b585c; --pri-soft:#e3f1f1; --red:#c0201f; --red-soft:#fbeaea;
+  --amber:#a35d00; --amber-soft:#fdf1dc; --green:#1f7a3d; --green-soft:#e4f4e9;
+  --r:12px; --sh:0 1px 2px rgba(16,24,28,.06),0 4px 16px rgba(16,24,28,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.bar{max-width:1240px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand svg{flex:none}
+.brand b{display:block;font-size:16px;letter-spacing:.2px}
+.brand small{color:var(--muted);font-size:12.5px}
+nav{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:10px}
+nav button{border:0;background:none;padding:7px 14px;border-radius:7px;cursor:pointer;color:var(--muted);font-weight:600;font-size:14px}
+nav button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+nav .cnt{background:var(--amber-soft);color:var(--amber);border-radius:20px;padding:0 7px;font-size:12px;margin-left:4px}
+.pill{font-size:12.5px;padding:4px 10px;border-radius:20px;font-weight:600;white-space:nowrap;cursor:pointer;border:0}
+.pill.ok{background:var(--green-soft);color:var(--green)}
+.pill.local{background:var(--amber-soft);color:var(--amber)}
+.pill.err{background:var(--red-soft);color:var(--red)}
+main{max-width:1240px;margin:0 auto;padding:22px 20px 60px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.pad{padding:20px 22px}
+h2{font-size:19px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 18px;font-size:14px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+@media (max-width:980px){.grid2{grid-template-columns:1fr}}
+.fields{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 16px}
+.f{display:flex;flex-direction:column;gap:6px;min-width:0}
+.c2{grid-column:span 2}.c3{grid-column:span 3}.c4{grid-column:span 4}.c6{grid-column:span 6}
+@media (max-width:700px){.fields{grid-template-columns:1fr 1fr}.c2,.c3,.c4,.c6{grid-column:span 2}.c1{grid-column:span 1}}
+label.l{font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+label.l .req{color:var(--red)}
+.key label.l{color:var(--pri)}
+input[type=text],input[type=email],input[type=date],input[type=datetime-local],input[type=url],input[type=password],input[type=search],select,textarea{
+  width:100%;border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 11px;outline:none;transition:border .15s,box-shadow .15s}
+.key input,.key textarea{border-color:#b9d6d7;background:#fbfefe}
+input:focus,select:focus,textarea:focus{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-soft)}
+textarea{resize:vertical;min-height:44px}
+.bad{border-color:var(--red)!important;box-shadow:0 0 0 3px var(--red-soft)!important}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:4px 11px;font-size:13px;cursor:pointer;font-weight:600;color:#3b474c}
+.chip:hover{border-color:var(--pri);color:var(--pri)}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.chip.org{font-style:italic;font-weight:600}
+.row{display:flex;gap:8px;align-items:center}
+.hint{font-size:12.5px;color:var(--muted);min-height:17px}
+.hint.known{color:var(--pri);font-weight:600}
+.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 15px;font-weight:650;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#b7c2c6}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.pri:hover{background:var(--pri-2)}
+.btn.danger{color:var(--red)}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+.btn:disabled{opacity:.55;cursor:default}
+.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--line);flex-wrap:wrap;align-items:center}
+.actions .grow{margin-right:auto;color:var(--muted);font-size:13px}
+kbd{font:12px ui-monospace,monospace;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.side h3{font-size:14px;margin:0 0 10px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.mini{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:10px;align-items:flex-start}
+.mini:first-of-type{border-top:0}
+.mini .who{font-weight:650;font-size:14px}
+.mini .meta{font-size:12.5px;color:var(--muted)}
+.mini .org{color:var(--red);font-weight:700;font-size:13px}
+.mini .r{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.st{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.st.Pendiente{background:var(--amber-soft);color:var(--amber)}
+.st.Enviado{background:var(--green-soft);color:var(--green)}
+.st.Histórico{background:var(--soft);color:var(--muted)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar input[type=search]{max-width:320px}
+.toolbar select{width:auto}
+.tablewrap{overflow:auto}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+.t th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);padding:10px 10px;border-bottom:1px solid var(--line);background:#fafbfb;position:sticky;top:0;white-space:nowrap}
+.t td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.t tr:hover td{background:#fafcfc}
+.t .nm{font-weight:650;min-width:170px}
+.t .org{color:var(--red);font-weight:700;white-space:pre-line;min-width:150px}
+.t .acts .btn{padding:4px 8px}
+.t .nowrap{white-space:nowrap}
+.t .acts{white-space:nowrap;text-align:right}
+.empty{padding:36px;text-align:center;color:var(--muted)}
+.dest{display:grid;grid-template-columns:170px minmax(0,1fr) minmax(0,1.3fr) auto auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.dest:first-child{border-top:0}
+@media (max-width:820px){.dest{grid-template-columns:1fr 1fr}}
+.switch{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.switch input{width:17px;height:17px;accent-color:var(--pri)}
+.greet{font-size:13px;color:var(--pri);margin-top:2px}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(18,27,31,.45);display:none;align-items:flex-start;justify-content:center;z-index:50;padding:40px 16px;overflow:auto}
+.modal.on{display:flex}
+.dlg{background:var(--card);border-radius:14px;max-width:980px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.dlg header{position:static;border-radius:14px 14px 0 0;padding:16px 22px;display:flex;align-items:center;gap:10px}
+.dlg header h2{margin:0;font-size:18px;margin-right:auto}
+.dlg .body{display:grid;grid-template-columns:300px minmax(0,1fr);gap:0}
+@media (max-width:820px){.dlg .body{grid-template-columns:1fr}}
+.recips{padding:16px 18px;border-right:1px solid var(--line)}
+.recip{display:flex;gap:10px;align-items:flex-start;padding:9px 8px;border-radius:9px;cursor:pointer}
+.recip:hover{background:var(--soft)}
+.recip.prev{background:var(--pri-soft)}
+.recip input{margin-top:3px;width:17px;height:17px;accent-color:var(--pri)}
+.recip b{font-size:14px;display:block}
+.recip small{color:var(--muted);font-size:12.5px;word-break:break-all}
+.preview{padding:18px 22px;background:#f7f8f8}
+.mail{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px 24px;font-family:Helvetica,Arial,sans-serif;color:#222}
+.mail .subj{font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:16px}
+.mail p{font-size:16px;margin:0 0 14px}
+.mail table{border-collapse:collapse;width:100%}
+.mail td{padding:14px 18px;border:1px solid #dcdcdc;font-size:16px}
+.mail td.k{background:#f4f4f4;font-weight:700;width:36%}
+.mail td.red{color:#c0201f;font-weight:700}
+.dlg footer{display:flex;gap:10px;justify-content:flex-end;padding:14px 22px;border-top:1px solid var(--line);align-items:center}
+.dlg footer .grow{margin-right:auto;font-size:13px;color:var(--muted)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:#1d2427;color:#fff;padding:11px 18px;border-radius:10px;font-weight:600;opacity:0;transition:.25s;z-index:60;max-width:90vw}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:var(--red)}
+.notice{background:var(--amber-soft);color:#6d4300;border-radius:10px;padding:11px 14px;font-size:13.5px;margin-bottom:16px}
+.notice a{color:inherit;font-weight:700}
+ol.steps{padding-left:20px;margin:6px 0 0;color:#3b474c}
+ol.steps li{margin:5px 0}
+code{font:12.5px ui-monospace,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+.loading{opacity:.55;pointer-events:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#0f6f74"/><circle cx="36" cy="42" r="9" fill="#fff"/><circle cx="62" cy="38" r="6" fill="#fff"/><circle cx="56" cy="64" r="11" fill="#fff"/></svg>
+      <div><b>Microbiología UCIN</b><small>Registro y notificación de cultivos positivos</small></div>
+    </div>
+    <nav id="tabs">
+      <button data-v="captura" class="on">Captura</button>
+      <button data-v="registros">Registros <span class="cnt" id="cntPend" hidden></span></button>
+      <button data-v="destinatarios">Destinatarios</button>
+      <button data-v="ajustes">Ajustes</button>
+    </nav>
+    <button class="pill local" id="conn" title="Estado de conexión">Modo local</button>
+  </div>
+</header>
+
+<main>
+  <!-- CAPTURA -->
+  <section class="view on" id="v-captura">
+    <div class="notice" id="localNotice" hidden>Estás en <b>modo local</b>: los datos solo se guardan en esta computadora y no se pueden enviar correos. Configura el servicio en <a href="#" data-go="ajustes">Ajustes</a>.</div>
+    <div class="grid2">
+      <form class="card pad" id="frm" autocomplete="off" novalidate>
+        <h2 id="frmTitle">Nuevo cultivo positivo</h2>
+        <p class="sub">Los campos resaltados son los que van en la notificación. Escribe el expediente y, si el paciente ya existe, se completan sus datos.</p>
+        <input type="hidden" name="id">
+        <div class="fields">
+          <div class="f c6 key">
+            <label class="l">Cultivo <span class="req">*</span></label>
+            <div class="chips" id="chCultivo"></div>
+            <input type="text" name="cultivo" placeholder="O escribe otro tipo de cultivo" style="display:none">
+          </div>
+          <div class="f c2 key">
+            <label class="l" for="expediente">Expediente <span class="req">*</span></label>
+            <input type="text" id="expediente" name="expediente" inputmode="numeric" placeholder="Núm. de expediente" list="dlExp">
+            <div class="hint" id="hintExp"></div>
+          </div>
+          <div class="f c4 key">
+            <label class="l" for="nombre">Nombre <span class="req">*</span></label>
+            <input type="text" id="nombre" name="nombre" placeholder="APELLIDOS RN" list="dlNom" style="text-transform:uppercase">
+            <div class="hint">Formato como en la libreta: <i>APELLIDO APELLIDO RN GII</i></div>
+          </div>
+          <div class="f c4 key">
+            <label class="l" for="fhp">Fecha y hora frasco positivo <span class="req">*</span></label>
+            <div class="row">
+              <input type="datetime-local" id="fhpPick" style="width:auto;flex:none" title="Elegir fecha y hora">
+              <button type="button" class="btn sm" id="btnAhora">Ahora</button>
+              <input type="text" id="fhp" name="fecha_hora_positivo" placeholder="25.11.26 / 09:39 PM">
+            </div>
+            <div class="hint">Puedes elegir en el calendario o escribir varios frascos: <i>1C = … · 1P = …</i></div>
+          </div>
+          <div class="f c2">
+            <label class="l">Frascos</label>
+            <div class="row">
+              <div class="chips" id="chFrascos" style="flex-wrap:nowrap"></div>
+              <input type="text" name="frascos" placeholder="otro" style="width:64px;min-width:0;padding:5px 8px">
+            </div>
+          </div>
+          <div class="f c6 key">
+            <label class="l" for="aislamiento">Aislamiento</label>
+            <textarea id="aislamiento" name="aislamiento" rows="1" placeholder="K. PNEUMONIAE  (deja vacío si aún está en proceso)" style="text-transform:uppercase"></textarea>
+            <div class="chips" id="chOrg"></div>
+          </div>
+          <div class="f c2">
+            <label class="l" for="fecha">Fecha de registro</label>
+            <input type="date" id="fecha" name="fecha">
+          </div>
+          <div class="f c1 c2" style="grid-column:span 1">
+            <label class="l" for="numero">#</label>
+            <input type="text" id="numero" name="numero" inputmode="numeric" placeholder="Folio">
+          </div>
+          <div class="f" style="grid-column:span 1">
+            <label class="l" for="cama">Cama</label>
+            <input type="text" id="cama" name="cama" placeholder="7">
+          </div>
+          <div class="f c2">
+            <label class="l">Servicio</label>
+            <div class="chips" id="chServicio"></div>
+            <input type="text" name="servicio" placeholder="Otro servicio" style="display:none">
+          </div>
+          <div class="f c6">
+            <label class="l" for="tipo">Tipo de muestra</label>
+            <div class="chips" id="chTipo"></div>
+            <input type="text" id="tipo" name="tipo_muestra" placeholder="HEMO PERIFÉRICO" list="dlTipo" style="text-transform:uppercase">
+          </div>
+        </div>
+        <div class="actions">
+          <span class="grow"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> guarda y notifica</span>
+          <button type="button" class="btn" id="btnLimpiar">Limpiar</button>
+          <button type="submit" class="btn" data-mode="guardar">Guardar</button>
+          <button type="submit" class="btn pri" data-mode="notificar">Guardar y notificar ✉</button>
+        </div>
+      </form>
+      <aside class="card pad side">
+        <h3>Últimas capturas</h3>
+        <div id="recent"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- REGISTROS -->
+  <section class="view" id="v-registros">
+    <div class="card pad">
+      <h2>Registros</h2>
+      <p class="sub">Todos los cultivos capturados, incluidos los importados del Excel de septiembre a noviembre.</p>
+      <div class="toolbar">
+        <input type="search" id="q" placeholder="Buscar nombre, expediente, aislamiento…">
+        <select id="fEstado"><option value="">Todos los estados</option><option>Pendiente</option><option>Enviado</option><option>Histórico</option></select>
+        <select id="fMes"><option value="">Todos los meses</option></select>
+        <span style="margin-left:auto;color:var(--muted);font-size:13px" id="tCount"></span>
+        <button class="btn sm" id="btnCsv">Descargar CSV</button>
+      </div>
+      <div class="tablewrap">
+        <table class="t">
+          <thead><tr><th>Fecha</th><th>Cultivo</th><th>#</th><th>Nombre</th><th>Expediente</th><th>Serv. / Cama</th><th>Frasco positivo</th><th>Muestra</th><th>Aislamiento</th><th>Estado</th><th></th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- DESTINATARIOS -->
+  <section class="view" id="v-destinatarios">
+    <div class="card pad" style="max-width:980px">
+      <h2>Panel de destinatarios</h2>
+      <p class="sub">Personas que reciben la notificación. El saludo y el nombre personalizan el inicio de cada correo (por ejemplo, <i>Estimada Dra. Martínez:</i>). Los marcados con “Recibe siempre” quedan seleccionados al enviar; puedes cambiar la selección en cada envío.</p>
+      <form id="frmDest" class="dest" style="border:1px dashed var(--line);border-radius:10px;padding:12px;margin-bottom:10px" autocomplete="off">
+        <select name="saludo"></select>
+        <input type="text" name="nombre" placeholder="Nombre (ej. Juan Pérez)">
+        <input type="email" name="correo" placeholder="correo@ejemplo.com" required>
+        <label class="switch"><input type="checkbox" name="activo" checked> Recibe siempre</label>
+        <button class="btn pri" type="submit">Agregar</button>
+      </form>
+      <div id="destList"></div>
+    </div>
+  </section>
+
+  <!-- AJUSTES -->
+  <section class="view" id="v-ajustes">
+    <div class="card pad" style="max-width:760px">
+      <h2>Conexión</h2>
+      <p class="sub">La base de datos y el envío de correos viven en una hoja de Google privada. Esta página solo se conecta a ella con la clave.</p>
+      <div class="fields" style="grid-template-columns:1fr">
+        <div class="f"><label class="l" for="cfgUrl">URL del servicio (Apps Script)</label><input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec"></div>
+        <div class="f"><label class="l" for="cfgClave">Clave</label><input type="password" id="cfgClave" placeholder="La clave definida en el script"></div>
+      </div>
+      <div class="actions">
+        <span class="grow" id="cfgMsg"></span>
+        <button class="btn" id="btnLocal">Usar modo local</button>
+        <button class="btn pri" id="btnCfg">Guardar y probar</button>
+      </div>
+      <details style="margin-top:14px">
+        <summary style="cursor:pointer;font-weight:650">¿Cómo se instala el servicio?</summary>
+        <ol class="steps">
+          <li>Abre la hoja de Google <b>Microbiología UCIN – Cultivos</b> en tu Drive.</li>
+          <li>Menú <b>Extensiones → Apps Script</b>. Borra lo que haya y pega el contenido de <code>apps-script/Code.gs</code>. Cambia <code>CLAVE</code> por una propia.</li>
+          <li>Ejecuta la función <code>autorizar</code> una vez y acepta los permisos (Hojas de cálculo y enviar correo como tú).</li>
+          <li><b>Implementar → Nueva implementación → Aplicación web</b>. Ejecutar como: <i>Yo</i>. Quién tiene acceso: <i>Cualquier usuario</i>.</li>
+          <li>Copia la URL que termina en <code>/exec</code> y pégala arriba junto con la clave.</li>
+        </ol>
+      </details>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL NOTIFICAR -->
+<div class="modal" id="mNotif" role="dialog" aria-modal="true">
+  <div class="dlg">
+    <header><h2>Enviar notificación</h2><button class="btn sm" data-close>Cerrar</button></header>
+    <div class="body">
+      <div class="recips">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px">
+          <label class="l">Destinatarios</label>
+          <span><button class="btn sm" id="selTodos" type="button">Todos</button> <button class="btn sm" id="selNinguno" type="button">Ninguno</button></span>
+        </div>
+        <div id="recipList"></div>
+        <p class="hint" style="margin-top:10px">Haz clic en un nombre para ver su correo. Cada persona recibe un correo individual con su saludo.</p>
+      </div>
+      <div class="preview"><div class="mail" id="mailPrev"></div></div>
+    </div>
+    <footer><span class="grow" id="notifMsg"></span><button class="btn" data-close>Cancelar</button><button class="btn pri" id="btnEnviar">Enviar</button></footer>
+  </div>
+</div>
+
+<datalist id="dlExp"></datalist><datalist id="dlNom"></datalist><datalist id="dlTipo"></datalist>
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const CULTIVOS = ['HEMOCULTIVO', 'UROCULTIVO', 'LÍQUIDOS', 'DIVERSOS', 'CULTIVO DE PUNTA DE CATÉTER', 'OTRO'];
+const SERVICIOS = ['UCIN', 'UCIN2', 'UCINEX', 'SECIN', 'PEDIATRÍA', 'OTRO'];
+const FRASCOS = ['1 / 1', '1 / 2', '2 / 2'];
+const TIPOS = ['HEMO PERIFÉRICO', 'HEMO CENTRAL', 'HEMO PERIFÉRICO Y CENTRAL', 'LCR', 'ORINA SONDA', 'ASP TRAQUEAL', 'LIQ PLEURAL'];
+const SALUDOS = ['Estimado Dr.', 'Estimada Dra.', 'Estimado Mtro.', 'Estimada Mtra.', 'Estimado Lic.', 'Estimada Lic.', 'Estimado Enf.', 'Estimada Enf.', 'Estimado(a)'];
+const COLS = ['id','fecha','cultivo','numero','nombre','expediente','servicio','cama','frascos','fecha_hora_positivo','tipo_muestra','aislamiento','estado','enviado_el','enviado_a','capturado_el'];
+
+const LS_CFG = 'micro.cfg', LS_DATA = 'micro.local';
+let cfg = Object.assign({ url: (window.MICRO_CONFIG || {}).url || '', clave: '' }, JSON.parse(localStorage.getItem(LS_CFG) || '{}'));
+let state = { registros: [], destinatarios: [] };
+let online = false;
+
+/* ---------------- API ---------------- */
+async function api(accion, data = {}) {
+  if (cfg.url && cfg.clave) {
+    const res = await fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion, clave: cfg.clave, ...data }) });
+    const j = await res.json();
+    if (!j.ok && !j.enviados) throw new Error(j.error || 'Error del servicio');
+    return j;
+  }
+  return local(accion, data);
+}
+function localDb() { return JSON.parse(localStorage.getItem(LS_DATA) || '{"registros":[],"destinatarios":[]}'); }
+function local(accion, d) {
+  const db = localDb();
+  const save = () => localStorage.setItem(LS_DATA, JSON.stringify(db));
+  switch (accion) {
+    case 'listar': return { ok: true, ...db };
+    case 'guardarRegistro': {
+      const r = { ...d.registro };
+      if (!r.id) r.id = 'L-' + Date.now();
+      if (!r.estado) r.estado = 'Pendiente';
+      if (!r.capturado_el) r.capturado_el = nowStamp();
+      const i = db.registros.findIndex(x => x.id === r.id);
+      i >= 0 ? db.registros[i] = r : db.registros.push(r);
+      save(); return { ok: true, registro: r };
+    }
+    case 'eliminarRegistro': db.registros = db.registros.filter(x => x.id !== d.id); save(); return { ok: true };
+    case 'guardarDestinatarios': db.destinatarios = d.destinatarios; save(); return { ok: true };
+    case 'notificar': throw new Error('Modo local: configura el servicio en Ajustes para enviar correos.');
+  }
+}
+
+/* ---------------- utilidades ---------------- */
+const pad = n => String(n).padStart(2, '0');
+function nowStamp() { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function today() { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+function fmtPositivo(d) {
+  let h = d.getHours(); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+  return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${String(d.getFullYear()).slice(2)} / ${pad(h)}:${pad(d.getMinutes())} ${ap}`;
+}
+function fmtFecha(iso) { if (!iso) return ''; const [y, m, d] = iso.split('-'); return d ? `${d}/${m}/${y.slice(2)}` : iso; }
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function toast(msg, err) { const t = $('#toast'); t.textContent = msg; t.className = 'toast on' + (err ? ' err' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => t.className = 'toast', err ? 5000 : 2800); }
+function byFechaDesc(a, b) { return (b.fecha || '').localeCompare(a.fecha || '') || (b.capturado_el || '').localeCompare(a.capturado_el || '') || (+b.numero || 0) - (+a.numero || 0); }
+
+/* ---------------- conexión ---------------- */
+function setConn(mode, txt) {
+  const c = $('#conn'); c.className = 'pill ' + mode; c.textContent = txt;
+  $('#localNotice').hidden = mode !== 'local';
+}
+async function cargar() {
+  document.body.classList.add('loading');
+  try {
+    const j = await api('listar');
+    state.registros = j.registros || []; state.destinatarios = j.destinatarios || [];
+    online = !!(cfg.url && cfg.clave);
+    setConn(online ? 'ok' : 'local', online ? 'Conectado' : 'Modo local');
+  } catch (e) {
+    online = false; setConn('err', 'Sin conexión'); toast('No se pudo conectar: ' + e.message, true);
+  } finally { document.body.classList.remove('loading'); }
+  renderAll();
+}
+
+/* ---------------- tabs ---------------- */
+function go(v) {
+  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  if (v === 'ajustes') { $('#cfgUrl').value = cfg.url; $('#cfgClave').value = cfg.clave; }
+}
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.v); });
+document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) { e.preventDefault(); go(a.dataset.go); } });
+$('#conn').onclick = () => go('ajustes');
+
+/* ---------------- formulario ---------------- */
+const frm = $('#frm');
+function chipGroup(boxSel, values, inputName, { other = false, toggle = false } = {}) {
+  const box = $(boxSel), inp = frm.elements[inputName];
+  box.innerHTML = values.map(v => `<button type="button" class="chip" data-v="${esc(v)}">${esc(v === 'CULTIVO DE PUNTA DE CATÉTER' ? 'PUNTA DE CATÉTER' : v)}</button>`).join('');
+  box.addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    const v = b.dataset.v;
+    if (other && v === 'OTRO') { inp.style.display = ''; inp.value = ''; inp.focus(); }
+    else { if (other) inp.style.display = 'none'; inp.value = toggle && inp.value === v ? '' : v; }
+    syncChips(boxSel, inputName, other);
+    inp.classList.remove('bad');
+  });
+  inp.addEventListener('input', () => syncChips(boxSel, inputName, other));
+}
+function syncChips(boxSel, inputName, other) {
+  const inp = frm.elements[inputName], val = (inp.value || '').trim().toUpperCase();
+  let hit = false;
+  $$('.chip', $(boxSel)).forEach(c => { const on = c.dataset.v === val; c.classList.toggle('on', on); hit = hit || on; });
+  if (other) {
+    const visible = inp.style.display !== 'none';
+    if (val && !hit) { inp.style.display = ''; $(`${boxSel} .chip[data-v="OTRO"]`).classList.add('on'); }
+    else if (!visible) inp.style.display = 'none';
+    else if (visible) $(`${boxSel} .chip[data-v="OTRO"]`).classList.add('on');
+  }
+}
+chipGroup('#chCultivo', CULTIVOS, 'cultivo', { other: true });
+chipGroup('#chServicio', SERVICIOS, 'servicio', { other: true, toggle: true });
+chipGroup('#chFrascos', FRASCOS, 'frascos', { toggle: true });
+chipGroup('#chTipo', TIPOS, 'tipo_muestra', { toggle: true });
+
+$('#fhpPick').addEventListener('change', e => { if (e.target.value) { frm.elements.fecha_hora_positivo.value = fmtPositivo(new Date(e.target.value)); frm.elements.fecha_hora_positivo.classList.remove('bad'); } });
+$('#btnAhora').onclick = () => { const d = new Date(); frm.elements.fecha_hora_positivo.value = fmtPositivo(d); $('#fhpPick').value = `${today()}T${pad(d.getHours())}:${pad(d.getMinutes())}`; frm.elements.fecha_hora_positivo.classList.remove('bad'); };
+
+// organismos frecuentes
+function topOrganismos() {
+  const cnt = {};
+  state.registros.forEach(r => (r.aislamiento || '').split(/\n|\d\)/).map(s => s.trim().replace(/\s+/g, ' ').toUpperCase()).filter(s => s.length > 2).forEach(s => {
+    const k = s.replace(/^ST\.\s*/, 'S. ').replace(/\.(?=\S)/, '. ');
+    cnt[k] = (cnt[k] || 0) + 1;
+  }));
+  return Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 10).map(e => e[0]);
+}
+$('#chOrg').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const ta = frm.elements.aislamiento, cur = ta.value.trim();
+  if (!cur) ta.value = b.dataset.v;
+  else {
+    const lines = cur.split('\n').map(s => s.replace(/^\d\)\s*/, '').trim()).filter(Boolean);
+    if (!lines.includes(b.dataset.v)) lines.push(b.dataset.v);
+    ta.value = lines.map((s, i) => `${i + 1}) ${s}`).join('\n');
+  }
+  autoGrow(ta);
+});
+function autoGrow(ta) { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 2 + 'px'; }
+frm.elements.aislamiento.addEventListener('input', e => autoGrow(e.target));
+
+// autocompletar por expediente / nombre
+function pacientes() {
+  const m = new Map();
+  [...state.registros].sort(byFechaDesc).reverse().forEach(r => { if (r.expediente) m.set(r.expediente, r); });
+  return m;
+}
+function fillPaciente(r, force) {
+  ['nombre', 'servicio', 'cama'].forEach(k => { if (force || !frm.elements[k].value) frm.elements[k].value = r[k] || ''; });
+  if (force || !frm.elements.expediente.value) frm.elements.expediente.value = r.expediente;
+  syncChips('#chServicio', 'servicio', true);
+}
+frm.elements.expediente.addEventListener('input', e => {
+  const v = e.target.value.trim(), h = $('#hintExp');
+  const r = pacientes().get(v);
+  if (r) {
+    const n = state.registros.filter(x => x.expediente === v).length;
+    h.textContent = `Paciente conocido: ${r.nombre} · ${n} cultivo${n > 1 ? 's' : ''} previo${n > 1 ? 's' : ''}`; h.className = 'hint known';
+    fillPaciente(r, false);
+  } else { h.textContent = ''; h.className = 'hint'; }
+});
+frm.elements.nombre.addEventListener('change', e => {
+  const v = e.target.value.trim().toUpperCase();
+  const r = [...pacientes().values()].find(x => x.nombre.toUpperCase() === v);
+  if (r && !frm.elements.expediente.value) { fillPaciente(r, false); frm.elements.expediente.dispatchEvent(new Event('input')); }
+});
+
+function limpiar() {
+  frm.reset(); frm.elements.id.value = '';
+  frm.elements.fecha.value = today();
+  frm.elements.cultivo.value = 'HEMOCULTIVO'; frm.elements.cultivo.style.display = 'none';
+  frm.elements.servicio.value = 'UCIN'; frm.elements.servicio.style.display = 'none';
+  frm.elements.tipo_muestra.value = 'HEMO PERIFÉRICO';
+  ['#chCultivo:cultivo:1', '#chServicio:servicio:1', '#chFrascos:frascos:', '#chTipo:tipo_muestra:'].forEach(s => { const [a, b, c] = s.split(':'); syncChips(a, b, !!c); });
+  $('#hintExp').textContent = ''; $('#frmTitle').textContent = 'Nuevo cultivo positivo';
+  $$('.bad', frm).forEach(x => x.classList.remove('bad'));
+  autoGrow(frm.elements.aislamiento);
+}
+function editar(id) {
+  const r = state.registros.find(x => x.id === id); if (!r) return;
+  limpiar();
+  COLS.forEach(k => { if (frm.elements[k]) frm.elements[k].value = r[k] || ''; });
+  frm.elements.cultivo.style.display = 'none'; frm.elements.servicio.style.display = 'none';
+  ['#chCultivo:cultivo:1', '#chServicio:servicio:1', '#chFrascos:frascos:', '#chTipo:tipo_muestra:'].forEach(s => { const [a, b, c] = s.split(':'); syncChips(a, b, !!c); });
+  $('#frmTitle').textContent = 'Editar cultivo · ' + r.nombre;
+  autoGrow(frm.elements.aislamiento);
+  go('captura'); frm.elements.expediente.focus();
+}
+$('#btnLimpiar').onclick = limpiar;
+
+let submitMode = 'notificar';
+$$('button[type=submit]', frm).forEach(b => b.addEventListener('click', () => submitMode = b.dataset.mode));
+frm.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); submitMode = 'notificar'; frm.requestSubmit(); } });
+frm.addEventListener('submit', async e => {
+  e.preventDefault();
+  const r = {};
+  COLS.forEach(k => { if (frm.elements[k]) r[k] = frm.elements[k].value.trim(); });
+  ['nombre', 'aislamiento', 'tipo_muestra', 'cultivo', 'servicio'].forEach(k => r[k] = (r[k] || '').toUpperCase());
+  const req = ['cultivo', 'expediente', 'nombre', 'fecha_hora_positivo'];
+  const falt = req.filter(k => !r[k]);
+  $$('.bad', frm).forEach(x => x.classList.remove('bad'));
+  if (falt.length) { falt.forEach(k => frm.elements[k].classList.add('bad')); frm.elements[falt[0]].focus(); toast('Faltan campos obligatorios', true); return; }
+  const prev = state.registros.find(x => x.id === r.id);
+  if (prev) ['estado', 'enviado_el', 'enviado_a', 'capturado_el'].forEach(k => r[k] = prev[k]);
+  const btns = $$('button', frm); btns.forEach(b => b.disabled = true);
+  try {
+    const j = await api('guardarRegistro', { registro: r });
+    const saved = j.registro;
+    const i = state.registros.findIndex(x => x.id === saved.id);
+    i >= 0 ? state.registros[i] = saved : state.registros.push(saved);
+    renderAll(); limpiar();
+    toast(prev ? 'Registro actualizado' : 'Cultivo guardado');
+    if (submitMode === 'notificar') abrirNotif(saved.id);
+    else frm.elements.expediente.focus();
+  } catch (err) { toast('No se guardó: ' + err.message, true); }
+  finally { btns.forEach(b => b.disabled = false); }
+});
+
+/* ---------------- render ---------------- */
+function renderAll() { renderRecent(); renderTabla(); renderDest(); renderListas(); }
+function renderListas() {
+  const p = pacientes();
+  $('#dlExp').innerHTML = [...p.values()].map(r => `<option value="${esc(r.expediente)}">${esc(r.nombre)}</option>`).join('');
+  $('#dlNom').innerHTML = [...p.values()].map(r => `<option value="${esc(r.nombre)}">`).join('');
+  const tipos = [...new Set(state.registros.map(r => r.tipo_muestra).filter(Boolean))];
+  $('#dlTipo').innerHTML = tipos.map(t => `<option value="${esc(t)}">`).join('');
+  $('#chOrg').innerHTML = topOrganismos().map(o => `<button type="button" class="chip org" data-v="${esc(o)}">${esc(o)}</button>`).join('');
+  const pend = state.registros.filter(r => r.estado === 'Pendiente').length;
+  $('#cntPend').hidden = !pend; $('#cntPend').textContent = pend;
+  const meses = [...new Set(state.registros.map(r => (r.fecha || '').slice(0, 7)).filter(Boolean))].sort().reverse();
+  const fm = $('#fMes'), cur = fm.value;
+  fm.innerHTML = '<option value="">Todos los meses</option>' + meses.map(m => `<option value="${m}">${MESES[+m.slice(5) - 1]} ${m.slice(0, 4)}</option>`).join('');
+  fm.value = cur;
+}
+function renderRecent() {
+  const list = [...state.registros].sort(byFechaDesc).slice(0, 7);
+  $('#recent').innerHTML = list.length ? list.map(r => `
+    <div class="mini">
+      <div><div class="who">${esc(r.nombre)}</div>
+        <div class="meta">${esc(r.cultivo)} · Exp. ${esc(r.expediente)} · ${esc(fmtFecha(r.fecha))}</div>
+        <div class="org">${esc((r.aislamiento || 'En proceso').replace(/\n/g, ' · '))}</div></div>
+      <div class="r"><span class="st ${esc(r.estado)}">${esc(r.estado)}</span>
+        <button class="btn sm" data-notif="${esc(r.id)}">Notificar</button></div>
+    </div>`).join('') : '<div class="empty">Aún no hay registros</div>';
+}
+function filtrados() {
+  const q = $('#q').value.trim().toLowerCase(), est = $('#fEstado').value, mes = $('#fMes').value;
+  return state.registros.filter(r =>
+    (!est || r.estado === est) && (!mes || (r.fecha || '').startsWith(mes)) &&
+    (!q || [r.nombre, r.expediente, r.aislamiento, r.cultivo, r.numero, r.servicio, r.tipo_muestra].join(' ').toLowerCase().includes(q))
+  ).sort(byFechaDesc);
+}
+function renderTabla() {
+  const list = filtrados();
+  $('#tCount').textContent = `${list.length} de ${state.registros.length}`;
+  $('#tbody').innerHTML = list.length ? list.map(r => `
+    <tr>
+      <td class="nowrap">${esc(fmtFecha(r.fecha))}</td>
+      <td>${esc(r.cultivo)}</td>
+      <td>${esc(r.numero)}</td>
+      <td class="nm">${esc(r.nombre)}</td>
+      <td class="nowrap">${esc(r.expediente)}</td>
+      <td class="nowrap">${esc([r.servicio, r.cama].filter(Boolean).join(' / '))}</td>
+      <td>${esc(r.fecha_hora_positivo)}${r.frascos ? `<br><small style="color:var(--muted)">Frascos ${esc(r.frascos)}</small>` : ''}</td>
+      <td>${esc(r.tipo_muestra)}</td>
+      <td class="org">${esc(r.aislamiento)}</td>
+      <td><span class="st ${esc(r.estado)}" title="${esc(r.enviado_el ? 'Enviado ' + r.enviado_el + ' a ' + r.enviado_a : '')}">${esc(r.estado)}</span></td>
+      <td class="acts">
+        <button class="btn sm" data-notif="${esc(r.id)}">✉ Notificar</button>
+        <button class="btn sm" data-edit="${esc(r.id)}">Editar</button>
+        <button class="btn sm danger" data-del="${esc(r.id)}" title="Eliminar">✕</button>
+      </td>
+    </tr>`).join('') : '<tr><td colspan="11" class="empty">Sin resultados</td></tr>';
+}
+['#q', '#fEstado', '#fMes'].forEach(s => $(s).addEventListener('input', renderTabla));
+document.addEventListener('click', async e => {
+  const n = e.target.closest('[data-notif]'), ed = e.target.closest('[data-edit]'), del = e.target.closest('[data-del]');
+  if (n) abrirNotif(n.dataset.notif);
+  if (ed) editar(ed.dataset.edit);
+  if (del) {
+    const r = state.registros.find(x => x.id === del.dataset.del);
+    if (!r || !confirm(`¿Eliminar el registro de ${r.nombre} (${r.cultivo}, ${fmtFecha(r.fecha)})?`)) return;
+    try { await api('eliminarRegistro', { id: r.id }); state.registros = state.registros.filter(x => x.id !== r.id); renderAll(); toast('Registro eliminado'); }
+    catch (err) { toast(err.message, true); }
+  }
+});
+$('#btnCsv').onclick = () => {
+  const list = filtrados();
+  const csv = [COLS.join(',')].concat(list.map(r => COLS.map(c => `"${String(r[c] || '').replace(/"/g, '""')}"`).join(','))).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = `cultivos_${today()}.csv`; a.click();
+};
+
+/* ---------------- destinatarios ---------------- */
+const saludoOpts = sel => SALUDOS.map(s => `<option ${s === sel ? 'selected' : ''}>${esc(s)}</option>`).join('');
+$('#frmDest').elements.saludo.innerHTML = saludoOpts('Estimado Dr.');
+function greeting(d) { return `${(d.saludo || 'Estimado(a)').trim()}${d.nombre ? ' ' + d.nombre.trim() : ''}:`; }
+function renderDest() {
+  const L = state.destinatarios;
+  $('#destList').innerHTML = L.length ? L.map((d, i) => `
+    <div class="dest" data-i="${i}">
+      <select data-k="saludo">${saludoOpts(d.saludo)}</select>
+      <div><input type="text" data-k="nombre" value="${esc(d.nombre)}" placeholder="Nombre"><div class="greet">${esc(greeting(d))}</div></div>
+      <input type="email" data-k="correo" value="${esc(d.correo)}">
+      <label class="switch"><input type="checkbox" data-k="activo" ${d.activo !== false ? 'checked' : ''}> Recibe siempre</label>
+      <button class="btn sm danger" data-rm="${i}">Eliminar</button>
+    </div>`).join('') : '<div class="empty">Todavía no hay destinatarios. Agrega el primero arriba.</div>';
+}
+let destTimer;
+function guardarDest(msg) {
+  clearTimeout(destTimer);
+  destTimer = setTimeout(async () => {
+    try { await api('guardarDestinatarios', { destinatarios: state.destinatarios }); if (msg) toast(msg); }
+    catch (err) { toast('No se guardaron los destinatarios: ' + err.message, true); }
+  }, 500);
+}
+$('#frmDest').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target.elements, correo = f.correo.value.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) { f.correo.classList.add('bad'); return; }
+  if (state.destinatarios.some(d => d.correo.toLowerCase() === correo)) { toast('Ese correo ya está en la lista', true); return; }
+  state.destinatarios.push({ saludo: f.saludo.value, nombre: f.nombre.value.trim(), correo, activo: f.activo.checked });
+  f.nombre.value = ''; f.correo.value = ''; f.correo.classList.remove('bad'); f.nombre.focus();
+  renderDest(); guardarDest('Destinatario agregado');
+});
+$('#destList').addEventListener('input', e => {
+  const row = e.target.closest('.dest'), k = e.target.dataset.k; if (!row || !k) return;
+  const d = state.destinatarios[+row.dataset.i];
+  d[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+  $('.greet', row).textContent = greeting(d);
+  guardarDest();
+});
+$('#destList').addEventListener('click', e => {
+  const b = e.target.closest('[data-rm]'); if (!b) return;
+  const d = state.destinatarios[+b.dataset.rm];
+  if (!confirm(`¿Quitar a ${greeting(d).replace(/:$/, '')} (${d.correo}) de la lista?`)) return;
+  state.destinatarios.splice(+b.dataset.rm, 1); renderDest(); guardarDest('Destinatario eliminado');
+});
+
+/* ---------------- notificar ---------------- */
+let notifId = null, prevIdx = 0;
+function filasCorreo(r) {
+  const f = [['Cultivo', r.cultivo], ['Nombre', r.nombre], ['Expediente', r.expediente], ['Fecha y hora frasco positivo', r.fecha_hora_positivo]];
+  if (r.tipo_muestra) f.push(['Tipo de muestra', r.tipo_muestra]);
+  if (r.servicio || r.cama) f.push(['Servicio / Cama', [r.servicio, r.cama].filter(Boolean).join(' / Cama ')]);
+  f.push(['Aislamiento', r.aislamiento || 'En proceso']);
+  return f;
+}
+function renderPreview() {
+  const r = state.registros.find(x => x.id === notifId); if (!r) return;
+  const d = state.destinatarios[prevIdx] || { saludo: 'Estimado(a)', nombre: '' };
+  const asunto = `Cultivo positivo: ${r.cultivo || 'CULTIVO'} — ${r.nombre}${r.aislamiento ? ' — ' + r.aislamiento.replace(/\s+/g, ' ') : ''}`;
+  $('#mailPrev').innerHTML = `
+    <div class="subj"><b>Asunto:</b> ${esc(asunto)}${d.correo ? `<br><b>Para:</b> ${esc(d.correo)}` : ''}</div>
+    <p>${esc(greeting(d))}</p>
+    <p>Se ha registrado el envío del siguiente cultivo:</p>
+    <table>${filasCorreo(r).map(([k, v]) => `<tr><td class="k">${esc(k)}</td><td class="${k === 'Aislamiento' ? 'red' : ''}">${esc(v || '—').replace(/\n/g, '<br>')}</td></tr>`).join('')}</table>`;
+  $$('.recip', $('#recipList')).forEach(el => el.classList.toggle('prev', +el.dataset.i === prevIdx));
+}
+function contarSel() {
+  const n = $$('#recipList input:checked').length;
+  $('#btnEnviar').textContent = n ? `Enviar a ${n}` : 'Enviar';
+  $('#btnEnviar').disabled = !n;
+}
+function abrirNotif(id) {
+  notifId = id;
+  const r = state.registros.find(x => x.id === id);
+  const L = state.destinatarios;
+  prevIdx = Math.max(0, L.findIndex(d => d.activo !== false));
+  $('#recipList').innerHTML = L.length ? L.map((d, i) => `
+    <label class="recip" data-i="${i}">
+      <input type="checkbox" ${d.activo !== false ? 'checked' : ''}>
+      <span><b>${esc(((d.saludo || '').replace(/^Estimad[oa](\(a\))?\s*/, '') + ' ' + (d.nombre || '')).trim() || d.correo)}</b><small>${esc(d.correo)}</small></span>
+    </label>`).join('') : `<div class="hint">No hay destinatarios. <a href="#" data-go="destinatarios" data-close>Agrégalos aquí</a>.</div>`;
+  $('#notifMsg').textContent = r && r.estado === 'Enviado' ? `Ya se envió el ${r.enviado_el}. Puedes reenviarlo.` : (online ? '' : 'Modo local: no se puede enviar.');
+  renderPreview(); contarSel();
+  $('#mNotif').classList.add('on');
+}
+$('#recipList').addEventListener('click', e => {
+  const l = e.target.closest('.recip'); if (!l) return;
+  prevIdx = +l.dataset.i; renderPreview();
+});
+$('#recipList').addEventListener('change', contarSel);
+$('#selTodos').onclick = () => { $$('#recipList input').forEach(c => c.checked = true); contarSel(); };
+$('#selNinguno').onclick = () => { $$('#recipList input').forEach(c => c.checked = false); contarSel(); };
+$('#mNotif').addEventListener('click', e => { if (e.target.id === 'mNotif' || e.target.closest('[data-close]')) $('#mNotif').classList.remove('on'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#mNotif').classList.remove('on'); });
+$('#btnEnviar').onclick = async () => {
+  const sel = $$('#recipList .recip').filter(l => $('input', l).checked).map(l => state.destinatarios[+l.dataset.i]);
+  if (!sel.length) return;
+  const b = $('#btnEnviar'); b.disabled = true; b.textContent = 'Enviando…';
+  try {
+    const j = await api('notificar', { id: notifId, destinatarios: sel });
+    if (j.registro) { const i = state.registros.findIndex(x => x.id === j.registro.id); if (i >= 0) state.registros[i] = j.registro; }
+    renderAll();
+    $('#mNotif').classList.remove('on');
+    if (j.errores && j.errores.length) toast(`Enviado a ${j.enviados.length}; fallaron ${j.errores.length}: ${j.errores.join('; ')}`, true);
+    else toast(`Notificación enviada a ${j.enviados.length} destinatario${j.enviados.length > 1 ? 's' : ''}`);
+  } catch (err) { toast(err.message, true); }
+  finally { contarSel(); }
+};
+
+/* ---------------- ajustes ---------------- */
+$('#btnCfg').onclick = async () => {
+  cfg.url = $('#cfgUrl').value.trim(); cfg.clave = $('#cfgClave').value;
+  localStorage.setItem(LS_CFG, JSON.stringify(cfg));
+  $('#cfgMsg').textContent = 'Probando…';
+  try { await api('ping'); $('#cfgMsg').textContent = '✓ Conectado'; await cargar(); }
+  catch (e) { $('#cfgMsg').textContent = '✕ ' + e.message; setConn('err', 'Sin conexión'); }
+};
+$('#btnLocal').onclick = () => { cfg.clave = ''; localStorage.setItem(LS_CFG, JSON.stringify(cfg)); $('#cfgMsg').textContent = 'Modo local activo'; cargar(); };
+
+limpiar();
+cargar().then(() => { if (cfg.url && !cfg.clave) go('ajustes'); });
+})();
+</script>
+</body>
+</html>

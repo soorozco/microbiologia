@@ -1,0 +1,5 @@
+# Nunca subir datos de pacientes
+*.csv
+*.xlsx
+*.json
+.DS_Store
