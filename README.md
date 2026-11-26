@@ -3,15 +3,16 @@
 Página para capturar cultivos positivos y enviar la notificación por correo a los médicos seleccionados.
 
 - **Página:** https://soorozco.github.io/microbiologia/
-- **Datos y correos:** una hoja de Google privada + Apps Script (`apps-script/Code.gs`). Este repositorio **no** contiene datos de pacientes.
+- **Base de datos:** Supabase (tablas `micro_registros`, `micro_destinatarios`, `micro_bitacora`, `micro_usuarios`).
+- **Correo:** Edge Function `micro-notificar` (`supabase/functions/micro-notificar`), envía por Gmail SMTP.
+- Este repositorio **no** contiene datos de pacientes.
 
-## Instalación (una sola vez)
+## Acceso
+Solo entran cuentas de Supabase Auth cuyo correo esté en la tabla `micro_usuarios`.
+Para dar acceso: Authentication → Users → *Add user* (correo + contraseña) y agregar ese correo, en minúsculas, a `micro_usuarios`.
 
-1. Crea una hoja de Google llamada *Microbiología UCIN – Cultivos*.
-2. **Archivo → Importar → Subir** el CSV con los registros previos → *Reemplazar hoja actual*. Renombra la pestaña a `Registros`.
-3. **Extensiones → Apps Script**: pega `apps-script/Code.gs` y cambia `CLAVE` por una propia.
-4. Ejecuta la función `autorizar` y acepta los permisos.
-5. **Implementar → Nueva implementación → Aplicación web** · Ejecutar como: *Yo* · Acceso: *Cualquier usuario*.
-6. Copia la URL `/exec` y pégala en `config.js` (o en la pestaña *Ajustes* de la página) junto con la clave.
-
-Los correos salen de la cuenta de Gmail que implementa el script (límite aprox. 100 destinatarios por día en cuentas gratuitas).
+## Correo de envío
+En Supabase → Edge Functions → Secrets:
+- `GMAIL_USER`: la cuenta de Gmail que envía.
+- `GMAIL_APP_PASSWORD`: contraseña de aplicación de esa cuenta (myaccount.google.com/apppasswords, requiere verificación en dos pasos).
+- `REMITENTE` (opcional): nombre que aparece como remitente. Por defecto "Microbiología UCIN".

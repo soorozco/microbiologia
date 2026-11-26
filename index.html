@@ -135,6 +135,11 @@ ol.steps{padding-left:20px;margin:6px 0 0;color:#3b474c}
 ol.steps li{margin:5px 0}
 code{font:12.5px ui-monospace,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
 .loading{opacity:.55;pointer-events:none}
+.login{position:fixed;inset:0;background:var(--bg);z-index:40;display:none;align-items:center;justify-content:center;padding:20px}
+.login.on{display:flex}
+.login form{width:100%;max-width:380px;text-align:left}
+.login h2{margin-top:10px}
+body.anon header,body.anon main{visibility:hidden}
 </style>
 </head>
 <body>
@@ -148,16 +153,28 @@ code{font:12.5px ui-monospace,monospace;background:var(--soft);padding:1px 5px;b
       <button data-v="captura" class="on">Captura</button>
       <button data-v="registros">Registros <span class="cnt" id="cntPend" hidden></span></button>
       <button data-v="destinatarios">Destinatarios</button>
-      <button data-v="ajustes">Ajustes</button>
     </nav>
-    <button class="pill local" id="conn" title="Estado de conexión">Modo local</button>
+    <span class="pill ok" id="conn" title="Sesión"></span>
+    <button class="btn sm" id="btnSalir">Salir</button>
   </div>
 </header>
+
+<!-- LOGIN -->
+<div id="login" class="login">
+  <form class="card pad" id="frmLogin" autocomplete="on">
+    <svg width="44" height="44" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#0f6f74"/><circle cx="36" cy="42" r="9" fill="#fff"/><circle cx="62" cy="38" r="6" fill="#fff"/><circle cx="56" cy="64" r="11" fill="#fff"/></svg>
+    <h2>Microbiología UCIN</h2>
+    <p class="sub">Inicia sesión para capturar y notificar cultivos.</p>
+    <div class="f"><label class="l" for="lgEmail">Correo</label><input type="email" id="lgEmail" name="email" autocomplete="username" required></div>
+    <div class="f" style="margin-top:12px"><label class="l" for="lgPass">Contraseña</label><input type="password" id="lgPass" name="password" autocomplete="current-password" required></div>
+    <div class="hint" id="lgMsg" style="color:var(--red);margin-top:10px"></div>
+    <button class="btn pri" type="submit" style="width:100%;margin-top:6px">Entrar</button>
+  </form>
+</div>
 
 <main>
   <!-- CAPTURA -->
   <section class="view on" id="v-captura">
-    <div class="notice" id="localNotice" hidden>Estás en <b>modo local</b>: los datos solo se guardan en esta computadora y no se pueden enviar correos. Configura el servicio en <a href="#" data-go="ajustes">Ajustes</a>.</div>
     <div class="grid2">
       <form class="card pad" id="frm" autocomplete="off" novalidate>
         <h2 id="frmTitle">Nuevo cultivo positivo</h2>
@@ -274,32 +291,6 @@ code{font:12.5px ui-monospace,monospace;background:var(--soft);padding:1px 5px;b
     </div>
   </section>
 
-  <!-- AJUSTES -->
-  <section class="view" id="v-ajustes">
-    <div class="card pad" style="max-width:760px">
-      <h2>Conexión</h2>
-      <p class="sub">La base de datos y el envío de correos viven en una hoja de Google privada. Esta página solo se conecta a ella con la clave.</p>
-      <div class="fields" style="grid-template-columns:1fr">
-        <div class="f"><label class="l" for="cfgUrl">URL del servicio (Apps Script)</label><input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec"></div>
-        <div class="f"><label class="l" for="cfgClave">Clave</label><input type="password" id="cfgClave" placeholder="La clave definida en el script"></div>
-      </div>
-      <div class="actions">
-        <span class="grow" id="cfgMsg"></span>
-        <button class="btn" id="btnLocal">Usar modo local</button>
-        <button class="btn pri" id="btnCfg">Guardar y probar</button>
-      </div>
-      <details style="margin-top:14px">
-        <summary style="cursor:pointer;font-weight:650">¿Cómo se instala el servicio?</summary>
-        <ol class="steps">
-          <li>Abre la hoja de Google <b>Microbiología UCIN – Cultivos</b> en tu Drive.</li>
-          <li>Menú <b>Extensiones → Apps Script</b>. Borra lo que haya y pega el contenido de <code>apps-script/Code.gs</code>. Cambia <code>CLAVE</code> por una propia.</li>
-          <li>Ejecuta la función <code>autorizar</code> una vez y acepta los permisos (Hojas de cálculo y enviar correo como tú).</li>
-          <li><b>Implementar → Nueva implementación → Aplicación web</b>. Ejecutar como: <i>Yo</i>. Quién tiene acceso: <i>Cualquier usuario</i>.</li>
-          <li>Copia la URL que termina en <code>/exec</code> y pégala arriba junto con la clave.</li>
-        </ol>
-      </details>
-    </div>
-  </section>
 </main>
 
 <!-- MODAL NOTIFICAR -->
@@ -324,7 +315,8 @@ code{font:12.5px ui-monospace,monospace;background:var(--soft);padding:1px 5px;b
 <datalist id="dlExp"></datalist><datalist id="dlNom"></datalist><datalist id="dlTipo"></datalist>
 <div class="toast" id="toast"></div>
 
-<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="config.js?v=2"></script>
 <script>
 (() => {
 'use strict';
@@ -339,40 +331,49 @@ const TIPOS = ['HEMO PERIFÉRICO', 'HEMO CENTRAL', 'HEMO PERIFÉRICO Y CENTRAL',
 const SALUDOS = ['Estimado Dr.', 'Estimada Dra.', 'Estimado Mtro.', 'Estimada Mtra.', 'Estimado Lic.', 'Estimada Lic.', 'Estimado Enf.', 'Estimada Enf.', 'Estimado(a)'];
 const COLS = ['id','fecha','cultivo','numero','nombre','expediente','servicio','cama','frascos','fecha_hora_positivo','tipo_muestra','aislamiento','estado','enviado_el','enviado_a','capturado_el'];
 
-const LS_CFG = 'micro.cfg', LS_DATA = 'micro.local';
-let cfg = Object.assign({ url: (window.MICRO_CONFIG || {}).url || '', clave: '' }, JSON.parse(localStorage.getItem(LS_CFG) || '{}'));
+const CFG = window.MICRO_CONFIG || {};
+const sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, storageKey: 'micro-ucin-auth' } });
 let state = { registros: [], destinatarios: [] };
-let online = false;
+let usuario = '';
 
-/* ---------------- API ---------------- */
-async function api(accion, data = {}) {
-  if (cfg.url && cfg.clave) {
-    const res = await fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion, clave: cfg.clave, ...data }) });
-    const j = await res.json();
-    if (!j.ok && !j.enviados) throw new Error(j.error || 'Error del servicio');
-    return j;
-  }
-  return local(accion, data);
-}
-function localDb() { return JSON.parse(localStorage.getItem(LS_DATA) || '{"registros":[],"destinatarios":[]}'); }
-function local(accion, d) {
-  const db = localDb();
-  const save = () => localStorage.setItem(LS_DATA, JSON.stringify(db));
+/* ---------------- API (Supabase) ---------------- */
+const CAMPOS = ['fecha','cultivo','numero','nombre','expediente','servicio','cama','frascos','fecha_hora_positivo','tipo_muestra','aislamiento'];
+function chk({ data, error }) { if (error) throw new Error(error.message); return data; }
+async function api(accion, d = {}) {
   switch (accion) {
-    case 'listar': return { ok: true, ...db };
-    case 'guardarRegistro': {
-      const r = { ...d.registro };
-      if (!r.id) r.id = 'L-' + Date.now();
-      if (!r.estado) r.estado = 'Pendiente';
-      if (!r.capturado_el) r.capturado_el = nowStamp();
-      const i = db.registros.findIndex(x => x.id === r.id);
-      i >= 0 ? db.registros[i] = r : db.registros.push(r);
-      save(); return { ok: true, registro: r };
+    case 'listar': {
+      const [reg, des] = await Promise.all([
+        sb.from('micro_registros').select('*').order('fecha', { ascending: false, nullsFirst: false }).limit(5000),
+        sb.from('micro_destinatarios').select('*').order('orden').order('id'),
+      ]);
+      return { registros: chk(reg).map(norm), destinatarios: chk(des) };
     }
-    case 'eliminarRegistro': db.registros = db.registros.filter(x => x.id !== d.id); save(); return { ok: true };
-    case 'guardarDestinatarios': db.destinatarios = d.destinatarios; save(); return { ok: true };
-    case 'notificar': throw new Error('Modo local: configura el servicio en Ajustes para enviar correos.');
+    case 'guardarRegistro': {
+      const r = {}; CAMPOS.forEach(k => r[k] = d.registro[k] ?? '');
+      r.fecha = r.fecha || null;
+      const q = d.registro.id
+        ? sb.from('micro_registros').update(r).eq('id', d.registro.id).select().single()
+        : sb.from('micro_registros').insert(r).select().single();
+      return { registro: norm(chk(await q)) };
+    }
+    case 'eliminarRegistro': chk(await sb.from('micro_registros').delete().eq('id', d.id)); return {};
+    case 'notificar': {
+      const { data, error } = await sb.functions.invoke('micro-notificar', { body: { id: d.id, destinatarios: d.destinatarios.map(x => x.id) } });
+      if (error) {
+        let msg = error.message;
+        try { const j = await error.context.json(); msg = j.error || msg; } catch (_) {}
+        throw new Error(msg);
+      }
+      if (data && data.registro) data.registro = norm(data.registro);
+      return data;
+    }
   }
+}
+function norm(r) { const o = { ...r }; Object.keys(o).forEach(k => { if (o[k] === null) o[k] = ''; }); return o; }
+function fmtTS(iso) {
+  if (!iso) return '';
+  const d = new Date(iso); if (isNaN(d)) return iso;
+  return d.toLocaleString('es-MX', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
 }
 
 /* ---------------- utilidades ---------------- */
@@ -388,33 +389,47 @@ const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto'
 function toast(msg, err) { const t = $('#toast'); t.textContent = msg; t.className = 'toast on' + (err ? ' err' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => t.className = 'toast', err ? 5000 : 2800); }
 function byFechaDesc(a, b) { return (b.fecha || '').localeCompare(a.fecha || '') || (b.capturado_el || '').localeCompare(a.capturado_el || '') || (+b.numero || 0) - (+a.numero || 0); }
 
-/* ---------------- conexión ---------------- */
-function setConn(mode, txt) {
-  const c = $('#conn'); c.className = 'pill ' + mode; c.textContent = txt;
-  $('#localNotice').hidden = mode !== 'local';
-}
+/* ---------------- sesión ---------------- */
 async function cargar() {
   document.body.classList.add('loading');
   try {
     const j = await api('listar');
-    state.registros = j.registros || []; state.destinatarios = j.destinatarios || [];
-    online = !!(cfg.url && cfg.clave);
-    setConn(online ? 'ok' : 'local', online ? 'Conectado' : 'Modo local');
-  } catch (e) {
-    online = false; setConn('err', 'Sin conexión'); toast('No se pudo conectar: ' + e.message, true);
-  } finally { document.body.classList.remove('loading'); }
+    state.registros = j.registros; state.destinatarios = j.destinatarios;
+  } catch (e) { toast('No se pudieron cargar los datos: ' + e.message, true); }
+  finally { document.body.classList.remove('loading'); }
   renderAll();
 }
+function mostrarLogin(msg) {
+  document.body.classList.add('anon'); $('#login').classList.add('on');
+  $('#lgMsg').textContent = msg || ''; setTimeout(() => $('#lgEmail').focus(), 50);
+}
+async function entrar(session) {
+  if (!session) return mostrarLogin();
+  const { data: ok, error } = await sb.rpc('micro_autorizado');
+  if (error || !ok) { await sb.auth.signOut(); return mostrarLogin(`La cuenta ${session.user.email} no está autorizada para Microbiología. Pide acceso al administrador.`); }
+  usuario = session.user.email;
+  $('#conn').textContent = usuario;
+  document.body.classList.remove('anon'); $('#login').classList.remove('on');
+  await cargar();
+}
+$('#frmLogin').addEventListener('submit', async e => {
+  e.preventDefault();
+  const b = $('button', e.target); b.disabled = true; $('#lgMsg').textContent = '';
+  const { data, error } = await sb.auth.signInWithPassword({ email: $('#lgEmail').value.trim(), password: $('#lgPass').value });
+  b.disabled = false;
+  if (error) { $('#lgMsg').textContent = /invalid/i.test(error.message) ? 'Correo o contraseña incorrectos.' : error.message; return; }
+  $('#lgPass').value = '';
+  entrar(data.session);
+});
+$('#btnSalir').onclick = async () => { await sb.auth.signOut(); state = { registros: [], destinatarios: [] }; renderAll(); mostrarLogin(); };
 
 /* ---------------- tabs ---------------- */
 function go(v) {
   $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
-  if (v === 'ajustes') { $('#cfgUrl').value = cfg.url; $('#cfgClave').value = cfg.clave; }
 }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.v); });
 document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) { e.preventDefault(); go(a.dataset.go); } });
-$('#conn').onclick = () => go('ajustes');
 
 /* ---------------- formulario ---------------- */
 const frm = $('#frm');
@@ -598,7 +613,7 @@ function renderTabla() {
       <td>${esc(r.fecha_hora_positivo)}${r.frascos ? `<br><small style="color:var(--muted)">Frascos ${esc(r.frascos)}</small>` : ''}</td>
       <td>${esc(r.tipo_muestra)}</td>
       <td class="org">${esc(r.aislamiento)}</td>
-      <td><span class="st ${esc(r.estado)}" title="${esc(r.enviado_el ? 'Enviado ' + r.enviado_el + ' a ' + r.enviado_a : '')}">${esc(r.estado)}</span></td>
+      <td><span class="st ${esc(r.estado)}" title="${esc(r.enviado_el ? 'Enviado ' + fmtTS(r.enviado_el) + ' a ' + r.enviado_a : '')}">${esc(r.estado)}</span></td>
       <td class="acts">
         <button class="btn sm" data-notif="${esc(r.id)}">✉ Notificar</button>
         <button class="btn sm" data-edit="${esc(r.id)}">Editar</button>
@@ -641,35 +656,41 @@ function renderDest() {
       <button class="btn sm danger" data-rm="${i}">Eliminar</button>
     </div>`).join('') : '<div class="empty">Todavía no hay destinatarios. Agrega el primero arriba.</div>';
 }
-let destTimer;
-function guardarDest(msg) {
-  clearTimeout(destTimer);
-  destTimer = setTimeout(async () => {
-    try { await api('guardarDestinatarios', { destinatarios: state.destinatarios }); if (msg) toast(msg); }
-    catch (err) { toast('No se guardaron los destinatarios: ' + err.message, true); }
-  }, 500);
+const destTimers = {};
+function guardarDest(d) {
+  clearTimeout(destTimers[d.id]);
+  destTimers[d.id] = setTimeout(async () => {
+    try { chk(await sb.from('micro_destinatarios').update({ saludo: d.saludo, nombre: d.nombre, correo: d.correo.trim().toLowerCase(), activo: d.activo }).eq('id', d.id)); }
+    catch (err) { toast('No se guardó el cambio: ' + err.message, true); }
+  }, 600);
 }
-$('#frmDest').addEventListener('submit', e => {
+$('#frmDest').addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target.elements, correo = f.correo.value.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) { f.correo.classList.add('bad'); return; }
   if (state.destinatarios.some(d => d.correo.toLowerCase() === correo)) { toast('Ese correo ya está en la lista', true); return; }
-  state.destinatarios.push({ saludo: f.saludo.value, nombre: f.nombre.value.trim(), correo, activo: f.activo.checked });
-  f.nombre.value = ''; f.correo.value = ''; f.correo.classList.remove('bad'); f.nombre.focus();
-  renderDest(); guardarDest('Destinatario agregado');
+  try {
+    const d = chk(await sb.from('micro_destinatarios').insert({ saludo: f.saludo.value, nombre: f.nombre.value.trim(), correo, activo: f.activo.checked, orden: state.destinatarios.length }).select().single());
+    state.destinatarios.push(d);
+    f.nombre.value = ''; f.correo.value = ''; f.correo.classList.remove('bad'); f.nombre.focus();
+    renderDest(); toast('Destinatario agregado');
+  } catch (err) { toast(err.message, true); }
 });
 $('#destList').addEventListener('input', e => {
   const row = e.target.closest('.dest'), k = e.target.dataset.k; if (!row || !k) return;
   const d = state.destinatarios[+row.dataset.i];
   d[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
   $('.greet', row).textContent = greeting(d);
-  guardarDest();
+  guardarDest(d);
 });
-$('#destList').addEventListener('click', e => {
+$('#destList').addEventListener('click', async e => {
   const b = e.target.closest('[data-rm]'); if (!b) return;
   const d = state.destinatarios[+b.dataset.rm];
   if (!confirm(`¿Quitar a ${greeting(d).replace(/:$/, '')} (${d.correo}) de la lista?`)) return;
-  state.destinatarios.splice(+b.dataset.rm, 1); renderDest(); guardarDest('Destinatario eliminado');
+  try {
+    chk(await sb.from('micro_destinatarios').delete().eq('id', d.id));
+    state.destinatarios = state.destinatarios.filter(x => x.id !== d.id); renderDest(); toast('Destinatario eliminado');
+  } catch (err) { toast(err.message, true); }
 });
 
 /* ---------------- notificar ---------------- */
@@ -707,7 +728,7 @@ function abrirNotif(id) {
       <input type="checkbox" ${d.activo !== false ? 'checked' : ''}>
       <span><b>${esc(((d.saludo || '').replace(/^Estimad[oa](\(a\))?\s*/, '') + ' ' + (d.nombre || '')).trim() || d.correo)}</b><small>${esc(d.correo)}</small></span>
     </label>`).join('') : `<div class="hint">No hay destinatarios. <a href="#" data-go="destinatarios" data-close>Agrégalos aquí</a>.</div>`;
-  $('#notifMsg').textContent = r && r.estado === 'Enviado' ? `Ya se envió el ${r.enviado_el}. Puedes reenviarlo.` : (online ? '' : 'Modo local: no se puede enviar.');
+  $('#notifMsg').textContent = r && r.estado === 'Enviado' ? `Ya se envió el ${fmtTS(r.enviado_el)}. Puedes reenviarlo.` : '';
   renderPreview(); contarSel();
   $('#mNotif').classList.add('on');
 }
@@ -735,18 +756,10 @@ $('#btnEnviar').onclick = async () => {
   finally { contarSel(); }
 };
 
-/* ---------------- ajustes ---------------- */
-$('#btnCfg').onclick = async () => {
-  cfg.url = $('#cfgUrl').value.trim(); cfg.clave = $('#cfgClave').value;
-  localStorage.setItem(LS_CFG, JSON.stringify(cfg));
-  $('#cfgMsg').textContent = 'Probando…';
-  try { await api('ping'); $('#cfgMsg').textContent = '✓ Conectado'; await cargar(); }
-  catch (e) { $('#cfgMsg').textContent = '✕ ' + e.message; setConn('err', 'Sin conexión'); }
-};
-$('#btnLocal').onclick = () => { cfg.clave = ''; localStorage.setItem(LS_CFG, JSON.stringify(cfg)); $('#cfgMsg').textContent = 'Modo local activo'; cargar(); };
-
+/* ---------------- inicio ---------------- */
 limpiar();
-cargar().then(() => { if (cfg.url && !cfg.clave) go('ajustes'); });
+sb.auth.getSession().then(({ data }) => entrar(data.session));
+sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') mostrarLogin(); });
 })();
 </script>
 </body>
