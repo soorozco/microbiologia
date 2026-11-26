@@ -52,12 +52,12 @@ Deno.serve(async (req) => {
 
   const auth = req.headers.get("Authorization") ?? "";
   const url = Deno.env.get("SUPABASE_URL")!;
-  const usuario = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } } });
-  const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const apikey = req.headers.get("apikey") || Deno.env.get("SUPABASE_ANON_KEY") || "";
+  const usuario = createClient(url, apikey, { global: { headers: { Authorization: auth } }, auth: { persistSession: false } });
 
   const { data: permitido } = await usuario.rpc("micro_autorizado");
   if (!permitido) return json({ ok: false, error: "Tu cuenta no está autorizada para Microbiología." }, 403);
-  const { data: yo } = await usuario.auth.getUser();
+  const { data: yo } = await usuario.auth.getUser(auth.replace(/^Bearer\s+/i, ""));
   const quien = yo?.user?.email ?? "";
 
   const gUser = Deno.env.get("GMAIL_USER"), gPass = Deno.env.get("GMAIL_APP_PASSWORD");
@@ -89,7 +89,7 @@ Deno.serve(async (req) => {
     }
     log.push({ registro_id: r.id, nombre_paciente: r.nombre, destinatario: `${d.saludo} ${d.nombre}`.trim(), correo: d.correo, resultado, enviado_por: quien });
   }
-  await admin.from("micro_bitacora").insert(log);
+  await usuario.from("micro_bitacora").insert(log);
 
   let registro = r;
   if (enviados.length) {
